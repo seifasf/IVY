@@ -16,14 +16,19 @@ export interface IPackDetails {
 export interface IProduct extends Document {
   name: string;
   description: string;
-  price: number;
+  basePrice: number;
+  sizes: Array<{
+    size: string;
+    price: number;
+  }>;
   imageURLs: string[];
+  heroImage: string;
   packDetails: IPackDetails;
-  sizes: string[];
   colors: string[];
   category: 'sports' | 'work' | 'everyday';
   inStock: boolean;
   featured: boolean;
+  adminCreated: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -53,24 +58,35 @@ const ProductSchema = new Schema<IProduct>({
     required: [true, 'Product description is required'],
     maxlength: [500, 'Description cannot exceed 500 characters']
   },
-  price: {
+  basePrice: {
     type: Number,
-    required: [true, 'Product price is required'],
+    required: [true, 'Base price is required'],
     min: [0, 'Price cannot be negative']
   },
+  sizes: [{
+    size: {
+      type: String,
+      enum: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+      required: true
+    },
+    price: {
+      type: Number,
+      required: true,
+      min: [0, 'Price cannot be negative']
+    }
+  }],
   imageURLs: [{
     type: String,
     required: true
   }],
+  heroImage: {
+    type: String,
+    required: true
+  },
   packDetails: {
     type: PackDetailsSchema,
     required: true
   },
-  sizes: [{
-    type: String,
-    enum: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-    required: true
-  }],
   colors: [{
     type: String,
     required: true
@@ -85,6 +101,10 @@ const ProductSchema = new Schema<IProduct>({
     default: true
   },
   featured: {
+    type: Boolean,
+    default: false
+  },
+  adminCreated: {
     type: Boolean,
     default: false
   }
